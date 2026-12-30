@@ -1,0 +1,22 @@
+feature,description
+year,Pre-race model input
+round,Pre-race model input
+circuitId,Pre-race model input
+driverId,Pre-race model input
+constructorId,Pre-race model input
+grid_position,Pre-race model input
+qualifying_position_feature,Pre-race model input
+qualifying_data_available,Pre-race model input
+driver_previous_finish,Pre-race model input
+driver_previous_points,Pre-race model input
+driver_avg_finish_last_3,Pre-race model input
+driver_avg_finish_last_5,Pre-race model input
+driver_avg_points_last_3,Pre-race model input
+driver_avg_points_last_5,Pre-race model input
+constructor_previous_avg_finish,Pre-race model input
+constructor_previous_points,Pre-race model input
+constructor_avg_finish_last_3,Pre-race model input
+constructor_avg_finish_last_5,Pre-race model input
+constructor_avg_points_last_3,Pre-race model input
+constructor_avg_points_last_5,Pre-race model input
+driver_previous_circuit_finish,Pre-race model input
