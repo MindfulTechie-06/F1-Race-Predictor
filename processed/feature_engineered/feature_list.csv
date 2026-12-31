@@ -1,22 +1,31 @@
 feature,description
-year,Pre-race model input
-round,Pre-race model input
-circuitId,Pre-race model input
-driverId,Pre-race model input
-constructorId,Pre-race model input
-grid_position,Pre-race model input
-qualifying_position_feature,Pre-race model input
-qualifying_data_available,Pre-race model input
-driver_previous_finish,Pre-race model input
-driver_previous_points,Pre-race model input
-driver_avg_finish_last_3,Pre-race model input
-driver_avg_finish_last_5,Pre-race model input
-driver_avg_points_last_3,Pre-race model input
-driver_avg_points_last_5,Pre-race model input
-constructor_previous_avg_finish,Pre-race model input
-constructor_previous_points,Pre-race model input
-constructor_avg_finish_last_3,Pre-race model input
-constructor_avg_finish_last_5,Pre-race model input
-constructor_avg_points_last_3,Pre-race model input
-constructor_avg_points_last_5,Pre-race model input
-driver_previous_circuit_finish,Pre-race model input
+year,Pre-race historical or event information
+round,Pre-race historical or event information
+circuitId,Pre-race historical or event information
+driverId,Pre-race historical or event information
+constructorId,Pre-race historical or event information
+grid_position,Pre-race historical or event information
+qualifying_position_feature,Pre-race historical or event information
+qualifying_data_available,Pre-race historical or event information
+teammate_grid_gap,Current grid position minus the average grid of teammates
+driver_previous_finish,Pre-race historical or event information
+driver_previous_points,Pre-race historical or event information
+driver_avg_finish_last_3,Pre-race historical or event information
+driver_avg_finish_last_5,Pre-race historical or event information
+driver_avg_points_last_3,Pre-race historical or event information
+driver_avg_points_last_5,Pre-race historical or event information
+driver_dnf_rate_last_3,Driver DNF rate across the previous 3 race events
+driver_dnf_rate_last_5,Driver DNF rate across the previous 5 race events
+driver_avg_grid_last_3,Driver average starting grid across previous 3 race events
+driver_avg_grid_last_5,Driver average starting grid across previous 5 race events
+constructor_previous_avg_finish,Pre-race historical or event information
+constructor_previous_points,Pre-race historical or event information
+constructor_avg_finish_last_3,Pre-race historical or event information
+constructor_avg_finish_last_5,Pre-race historical or event information
+constructor_avg_points_last_3,Pre-race historical or event information
+constructor_avg_points_last_5,Pre-race historical or event information
+constructor_dnf_rate_last_3,Constructor DNF rate across previous 3 race events
+constructor_dnf_rate_last_5,Constructor DNF rate across previous 5 race events
+constructor_avg_grid_last_3,Constructor average grid across previous 3 race events
+constructor_avg_grid_last_5,Constructor average grid across previous 5 race events
+driver_previous_circuit_finish,Pre-race historical or event information
