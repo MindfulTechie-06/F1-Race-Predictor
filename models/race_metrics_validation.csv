@@ -1,0 +1,3 @@
+Model,Dataset,Race-level MAE,Exact Position Accuracy,Within 3 Positions,Winner Accuracy,Podium Accuracy,Races Evaluated
+Random Forest (tuned),Validation,3.3833333333333333,0.135,0.6508333333333334,0.43333333333333335,0.7166666666666666,60
+XGBoost (tuned),Validation,3.4166666666666665,0.15833333333333333,0.64,0.5166666666666667,0.7166666666666666,60

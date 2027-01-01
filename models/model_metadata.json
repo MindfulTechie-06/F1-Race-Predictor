@@ -1,5 +1,5 @@
 {
-    "selected_model": "XGBoost",
+    "selected_model": "XGBoost (tuned)",
     "target": "positionOrder",
     "features": [
         "year",
@@ -10,22 +10,32 @@
         "grid_position",
         "qualifying_position_feature",
         "qualifying_data_available",
+        "teammate_grid_gap",
         "driver_previous_finish",
         "driver_previous_points",
         "driver_avg_finish_last_3",
         "driver_avg_finish_last_5",
         "driver_avg_points_last_3",
         "driver_avg_points_last_5",
+        "driver_dnf_rate_last_3",
+        "driver_dnf_rate_last_5",
+        "driver_avg_grid_last_3",
+        "driver_avg_grid_last_5",
         "constructor_previous_avg_finish",
         "constructor_previous_points",
         "constructor_avg_finish_last_3",
         "constructor_avg_finish_last_5",
         "constructor_avg_points_last_3",
         "constructor_avg_points_last_5",
+        "constructor_dnf_rate_last_3",
+        "constructor_dnf_rate_last_5",
+        "constructor_avg_grid_last_3",
+        "constructor_avg_grid_last_5",
         "driver_previous_circuit_finish"
     ],
     "training_seasons": "1950-2018",
     "validation_seasons": "2019-2021",
     "testing_seasons": "2022-2024",
-    "random_state": 42
+    "random_state": 42,
+    "tuning": "RandomizedSearchCV with TimeSeriesSplit"
 }
