@@ -1,152 +1,102 @@
 
-import pandas as pd
+from src.data_loader import (
+    get_available_seasons,
+    get_season_races,
+    load_race_data
+)
 
-from src.predict import load_model, predict_race, save_predictions
+from src.predict import load_model, predict_race
 
+import numpy as np
 
-# ==================================================
-# APEXPREDICT - PREDICTION ENGINE TEST
-# ==================================================
 
 def main():
 
     print("=" * 65)
-    print("             APEXPREDICT - MODEL TEST")
+    print("          APEXPREDICT - PREDICTION ENGINE TEST")
     print("=" * 65)
 
     # --------------------------------------------------
-    # 1. LOAD TRAINED MODEL
+    # 1. LOAD MODEL AND METADATA
     # --------------------------------------------------
 
     print("\n[1] Loading trained model...")
 
     model, metadata = load_model()
 
+    features = metadata["features"]
+
+    assert metadata["selected_model"] == "XGBoost (tuned)"
+    assert metadata["target"] == "positionOrder"
+    assert len(features) == 30
+    assert len(features) == len(set(features))
+
     print("Model loaded successfully!")
-    print("Selected model:", metadata["selected_model"])
+    print("Model:", metadata["selected_model"])
     print("Target:", metadata["target"])
-    print("Number of features:", len(metadata["features"]))
+    print("Features:", len(features))
 
     # --------------------------------------------------
-    # 2. CREATE SAMPLE PRE-RACE DATA
+    # 2. SELECT A REAL HISTORICAL RACE
     # --------------------------------------------------
 
-    print("\n[2] Creating sample pre-race driver data...")
+    print("\n[2] Selecting a historical race...")
 
-    sample_data = pd.DataFrame([
+    seasons = get_available_seasons()
 
-        {
-            "driverId": 1,
-            "constructorId": 1,
-            "year": 2024,
-            "round": 1,
-            "circuitId": 1,
-            "grid_position": 1,
-            "qualifying_position_feature": 1,
-            "qualifying_data_available": 1,
-            "driver_age": 27,
-            "driver_previous_finish": 2,
-            "driver_previous_points": 18,
-            "driver_avg_finish_last_3": 3,
-            "driver_avg_finish_last_5": 4,
-            "driver_avg_points_last_3": 18,
-            "driver_avg_points_last_5": 15,
-            "constructor_previous_avg_finish": 2,
-            "constructor_previous_points": 30,
-            "constructor_avg_finish_last_3": 3,
-            "constructor_avg_finish_last_5": 4,
-            "constructor_avg_points_last_3": 28,
-            "constructor_avg_points_last_5": 25,
-            "driver_previous_circuit_finish": 2
-        },
+    if not seasons:
+        raise ValueError("No historical seasons found.")
 
-        {
-            "driverId": 2,
-            "constructorId": 2,
-            "year": 2024,
-            "round": 1,
-            "circuitId": 1,
-            "grid_position": 2,
-            "qualifying_position_feature": 2,
-            "qualifying_data_available": 1,
-            "driver_age": 25,
-            "driver_previous_finish": 4,
-            "driver_previous_points": 12,
-            "driver_avg_finish_last_3": 5,
-            "driver_avg_finish_last_5": 6,
-            "driver_avg_points_last_3": 12,
-            "driver_avg_points_last_5": 10,
-            "constructor_previous_avg_finish": 5,
-            "constructor_previous_points": 20,
-            "constructor_avg_finish_last_3": 5,
-            "constructor_avg_finish_last_5": 6,
-            "constructor_avg_points_last_3": 20,
-            "constructor_avg_points_last_5": 18,
-            "driver_previous_circuit_finish": 5
-        },
+    selected_year = 2024 if 2024 in seasons else seasons[-1]
 
-        {
-            "driverId": 3,
-            "constructorId": 3,
-            "year": 2024,
-            "round": 1,
-            "circuitId": 1,
-            "grid_position": 3,
-            "qualifying_position_feature": 3,
-            "qualifying_data_available": 1,
-            "driver_age": 29,
-            "driver_previous_finish": 6,
-            "driver_previous_points": 8,
-            "driver_avg_finish_last_3": 7,
-            "driver_avg_finish_last_5": 8,
-            "driver_avg_points_last_3": 8,
-            "driver_avg_points_last_5": 7,
-            "constructor_previous_avg_finish": 7,
-            "constructor_previous_points": 12,
-            "constructor_avg_finish_last_3": 7,
-            "constructor_avg_finish_last_5": 8,
-            "constructor_avg_points_last_3": 12,
-            "constructor_avg_points_last_5": 10,
-            "driver_previous_circuit_finish": 7
-        }
+    races = get_season_races(selected_year)
 
-    ])
+    if races.empty:
+        raise ValueError(f"No races found for {selected_year}.")
 
-    print("Sample driver records created:", len(sample_data))
+    selected_race_id = int(races.iloc[0]["raceId"])
+
+    print("Season:", selected_year)
+    print("Race ID:", selected_race_id)
 
     # --------------------------------------------------
-    # 3. GENERATE PREDICTIONS
+    # 3. LOAD PRE-RACE FEATURES
     # --------------------------------------------------
 
-    print("\n[3] Generating race predictions...")
+    print("\n[3] Loading race data...")
 
-    predictions = predict_race(sample_data)
-
-    print("Predictions generated successfully!")
-
-    # --------------------------------------------------
-    # 4. DISPLAY PREDICTED LEADERBOARD
-    # --------------------------------------------------
-
-    print("\n[4] APEXPREDICT PREDICTED RACE LEADERBOARD")
-
-    print("=" * 75)
-
-    leaderboard_columns = [
-        "predicted_position",
-        "driverId",
-        "constructorId",
-        "grid_position",
-        "predicted_position_score"
-    ]
-
-    print(
-        predictions[leaderboard_columns].to_string(
-            index=False
-        )
+    race_data, race_metadata = load_race_data(
+        selected_race_id
     )
 
-    print("=" * 75)
+    print("Race:", race_metadata.get("grand_prix"))
+    print("Drivers:", len(race_data))
+
+    # Verify all model features are present.
+    missing_features = [
+        feature for feature in features
+        if feature not in race_data.columns
+    ]
+
+    assert not missing_features, (
+        f"Missing model features: {missing_features}"
+    )
+
+    # Ensure target is not passed to prediction.
+    assert "positionOrder" not in race_data.columns
+
+    print("All 30 model features are present.")
+    print("Target leakage check: PASSED")
+
+    # --------------------------------------------------
+    # 4. GENERATE PREDICTIONS
+    # --------------------------------------------------
+
+    print("\n[4] Generating race predictions...")
+
+    predictions = predict_race(race_data)
+
+    print("Predictions generated successfully!")
 
     # --------------------------------------------------
     # 5. VALIDATE PREDICTIONS
@@ -154,60 +104,61 @@ def main():
 
     print("\n[5] Validating prediction results...")
 
-    assert len(predictions) == len(sample_data), (
-        "Prediction row count does not match input row count."
-    )
+    assert len(predictions) == len(race_data)
+
+    assert predictions["driverId"].is_unique
 
     assert predictions["predicted_position"].tolist() == list(
         range(1, len(predictions) + 1)
-    ), "Predicted positions are not unique and sequential."
-
-    assert predictions["driverId"].is_unique, (
-        "Duplicate drivers found in the predicted leaderboard."
     )
 
-    assert predictions["predicted_position_score"].notna().all(), (
-        "Missing prediction scores detected."
-    )
+    assert np.isfinite(
+        predictions["predicted_position_score"]
+    ).all()
 
-    print("Row count check: PASSED")
-    print("Unique driver check: PASSED")
-    print("Unique finishing position check: PASSED")
-    print("Prediction score check: PASSED")
+    print("Driver uniqueness: PASSED")
+    print("Sequential positions: PASSED")
+    print("Prediction scores: PASSED")
+    print("Prediction row count: PASSED")
 
     # --------------------------------------------------
-    # 6. SAVE PREDICTIONS
+    # 6. DISPLAY LEADERBOARD
     # --------------------------------------------------
 
-    print("\n[6] Saving prediction results...")
+    print("\n[6] PREDICTED RACE LEADERBOARD")
 
-    output_path = save_predictions(
-        predictions,
-        filename="sample_race_predictions.csv"
+    display_columns = [
+        "predicted_position",
+        "driver_name",
+        "constructor_name",
+        "grid_position",
+        "predicted_position_score"
+    ]
+
+    available_columns = [
+        column for column in display_columns
+        if column in predictions.columns
+    ]
+
+    print(
+        predictions[available_columns].to_string(index=False)
     )
-
-    print("Predictions saved to:")
-    print(output_path)
 
     # --------------------------------------------------
     # 7. FINAL SUMMARY
     # --------------------------------------------------
 
     print("\n" + "=" * 65)
-    print("       APEXPREDICT PREDICTION ENGINE TEST COMPLETE")
+    print("       APEXPREDICT PREDICTION TEST COMPLETE")
     print("=" * 65)
 
     print("Model:", metadata["selected_model"])
+    print("Season:", selected_year)
     print("Drivers evaluated:", len(predictions))
     print("Predictions generated:", len(predictions))
-    print("Output file:", output_path)
 
     print("\nAll prediction engine tests passed!")
 
-
-# ==================================================
-# EXECUTION
-# ==================================================
 
 if __name__ == "__main__":
     main()
