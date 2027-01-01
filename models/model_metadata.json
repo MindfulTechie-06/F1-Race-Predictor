@@ -37,5 +37,5 @@
     "validation_seasons": "2019-2021",
     "testing_seasons": "2022-2024",
     "random_state": 42,
-    "tuning": "RandomizedSearchCV with TimeSeriesSplit"
+    "tuning": "RandomizedSearchCV with race-grouped chronological cross-validation"
 }
